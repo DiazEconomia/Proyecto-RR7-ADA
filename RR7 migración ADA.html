@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Migración RR7 a ADA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            border-bottom-color: #5d4037;
+            color: #5d4037;
+            font-weight: 600;
+        }
+        .tab-button:not(.active):hover {
+            border-bottom-color: #e0e0e0;
+            color: #757575;
+        }
+        .content-panel {
+            display: none;
+        }
+        .content-panel.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-stone-100 text-stone-800 h-full">
+
+    <div class="min-h-full p-4 md:p-8">
+        <div class="max-w-7xl mx-auto">
+            
+            <header class="mb-6 bg-white p-6 rounded-lg shadow">
+                <h1 class="text-3xl font-bold text-stone-900 mb-2">Plan de Acción: Migración RR7 a ADA</h1>
+                <p class="text-lg text-stone-700"><strong>Objetivo:</strong> Transicionar los procesos manuales (RR7) a la plataforma ADA para lograr robustez, automatización y cumplimiento regulatorio.</p>
+                <div class="mt-4 flex flex-wrap gap-4">
+                    <div class="flex-1 min-w-[250px] bg-stone-50 p-4 rounded-lg border border-stone-200">
+                        <h3 class="font-semibold text-stone-600">Integrantes del Proyecto</h3>
+                        <p class="text-stone-800">👤 Jesús Alejandro Díaz Báez</p>
+                        <p class="text-stone-800">👤 Itzel Aritzi Rodríguez Cortés</p>
+                        <p class="text-stone-800">👤 Sofía Proal García</p>
+                    </div>
+                    <div class="flex-1 min-w-[250px] bg-stone-50 p-4 rounded-lg border border-stone-200">
+                        <h3 class="font-semibold text-stone-600">Soporte / Coach</h3>
+                        <p class="text-stone-800">👤 Jemmy Fabiola Hernández Torres</p>
+                    </div>
+                </div>
+            </header>
+
+            <nav class="flex border-b-2 border-stone-300 mb-6">
+                <button data-tab="resumen" class="tab-button active text-stone-500 py-3 px-4 md:px-6 border-b-4 border-transparent">📊 Resumen</button>
+                <button data-tab="fase1" class="tab-button text-stone-500 py-3 px-4 md:px-6 border-b-4 border-transparent">Fase 1</button>
+                <button data-tab="fase2" class="tab-button text-stone-500 py-3 px-4 md:px-6 border-b-4 border-transparent">Fase 2</button>
+                <button data-tab="fase3" class="tab-button text-stone-500 py-3 px-4 md:px-6 border-b-4 border-transparent">Fase 3</button>
+            </nav>
+
+            <main>
+                <section id="resumen" class="content-panel active">
+                    <div class="p-6 bg-white rounded-lg shadow">
+                        <h2 class="text-2xl font-semibold mb-4 text-stone-900">Resumen del Proyecto</h2>
+                        <p class="mb-6 text-stone-700">Esta sección proporciona una vista general del estado de todas las tareas del proyecto. El gráfico se actualiza dinámicamente según los filtros y estados seleccionados en las tablas de tareas.</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="md:col-span-1 grid grid-cols-2 gap-4">
+                                <div class="bg-stone-50 p-4 rounded-lg border border-stone-200 text-center">
+                                    <span id="total-tasks" class="text-4xl font-bold text-stone-900">14</span>
+                                    <p class="text-stone-600">Tareas Totales</p>
+                                </div>
+                                <div class="bg-blue-50 p-4 rounded-lg border border-blue-200 text-center">
+                                    <span id="pending-tasks" class="text-4xl font-bold text-blue-800">14</span>
+                                    <p class="text-blue-700">Pendientes</p>
+                                </div>
+                                <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-300 text-center">
+                                    <span id="inprogress-tasks" class="text-4xl font-bold text-yellow-800">0</span>
+                                    <p class="text-yellow-700">En Curso</p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg border border-green-300 text-center">
+                                    <span id="completed-tasks" class="text-4xl font-bold text-green-800">0</span>
+                                    <p class="text-green-700">Completadas</p>
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <div class="chart-container">
+                                    <canvas id="statusChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="fase1" class="content-panel">
+                    <div class="p-6 bg-white rounded-lg shadow">
+                        <h2 class="text-2xl font-semibold mb-4 text-stone-900">📅 Fase 1: Acceso, Exploración y Mapeo de Datos</h2>
+                        <p class="mb-6 text-stone-700">El enfoque inmediato del proyecto. Esta fase es crucial para obtener los accesos necesarios, entender los datos disponibles en ADA, compararlos con los insumos manuales actuales y documentar cualquier faltante.</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-stone-200" data-phase="1">
+                                <thead class="bg-stone-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Tarea</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Responsable</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Fecha Límite</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-stone-100 task-list">
+                                    <tr data-responsable="J. Alejandro / Itzel/ Sofia">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">1.1</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Solicitar Acceso a ADA (a José Manuel).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel/ Sofia</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="1.1"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel/ Sofia">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">1.2</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Recibir y Revisar Documentación (de Jemmy).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel/ Sofia</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="1.2"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel/ Sofia">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">1.3</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Exploración de Tablas Productivas (en Atena SQL).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel/ Sofia</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="1.3"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel/ Sofia">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">1.4</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Descargar Diccionarios de Datos (en Datun).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel/ Sofia</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="1.4"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel/ Sofia">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">1.5</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Mapeo de Datos (Insumos manuales vs. ADA).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel/ Sofia</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="1.5"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel/ Sofia">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">1.6</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Armar Backlog de Faltantes.</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel/ Sofia</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="1.6"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="fase2" class="content-panel">
+                    <div class="p-6 bg-white rounded-lg shadow">
+                        <h2 class="text-2xl font-semibold mb-4 text-stone-900">⚙️ Fase 2: Automatización, Catálogos y Gobierno</h2>
+                        <p class="mb-6 text-stone-700">Esta fase se centra en la ejecución técnica de la migración. Incluye la coordinación con el equipo SCROM, la gestión de catálogos personalizados en Taxonomy y la adaptación del código Python para que consuma los datos de ADA.</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-stone-200" data-phase="2">
+                                <thead class="bg-stone-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Tarea</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Responsable</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Fecha Límite</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-stone-100 task-list">
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">2.1</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Contacto con SCROM/Líder de Proyecto (Alaín).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">Juan Carlos</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="2.1"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">2.2</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Obtención del SDA Tool.</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="2.2"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">2.3</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Subida de Catálogos a Taxonomy.</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="2.3"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">2.4</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Adaptación del Código Python (Migración).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="2.4"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">2.5</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Verificación y Cuadre de Datos (pre-producción).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="2.5"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="fase3" class="content-panel">
+                    <div class="p-6 bg-white rounded-lg shadow">
+                        <h2 class="text-2xl font-semibold mb-4 text-stone-900">📈 Fase 3: Robustez (API) y Formalización</h2>
+                        <p class="mb-6 text-stone-700">Esta fase final se enfoca en llevar el proyecto al siguiente nivel de madurez, explorando la creación de una API para robustecer el proceso y formalizando la automatización a través de la solicitud de proyecto correspondiente.</p>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-stone-200" data-phase="3">
+                                <thead class="bg-stone-50">
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">ID</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Tarea</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Responsable</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Fecha Límite</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-stone-500 uppercase">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-stone-100 task-list">
+                                    <tr data-responsable="J. Alejandro">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">3.1</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Definir Requisitos de la API.</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="3.1"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">3.2</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Consulta Estratégica API (con Enrique Sandoval).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="3.2"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">3.3</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Llenado del Template (Solicitud de proyecto).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="3.3"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                    <tr data-responsable="J. Alejandro / Itzel">
+                                        <td class="px-4 py-3 text-sm font-medium text-stone-900">3.4</td>
+                                        <td class="px-4 py-3 text-sm text-stone-700">Lanzamiento a Producción (ADA).</td>
+                                        <td class="px-4 py-3 text-sm text-stone-600">J. Alejandro / Itzel</td>
+                                        <td class="px-4 py-3"><input type="text" class="text-sm p-1 border rounded" value="[FECHA]"></td>
+                                        <td class="px-4 py-3"><select class="status-select text-sm p-1 border rounded bg-white" data-task-id="3.4"><option value="Pendiente" selected>Pendiente</option><option value="En Curso">En Curso</option><option value="Completado">Completado</option></select></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-button');
+            const panels = document.querySelectorAll('.content-panel');
+            const statusSelects = document.querySelectorAll('.status-select');
+
+            let statusChart;
+            let taskStatuses = {};
+
+            const taskColors = {
+                'Pendiente': { bg: 'rgba(59, 130, 246, 0.2)', border: 'rgba(59, 130, 246, 1)' },
+                'En Curso': { bg: 'rgba(251, 191, 36, 0.2)', border: 'rgba(251, 191, 36, 1)' },
+                'Completado': { bg: 'rgba(34, 197, 94, 0.2)', border: 'rgba(34, 197, 94, 1)' }
+            };
+
+            const taskCounts = {
+                'Pendiente': 0,
+                'En Curso': 0,
+                'Completado': 0,
+                'Total': 0
+            };
+
+            function initializeApp() {
+                initializeTabs();
+                initializeTasks();
+                createChart();
+                updateSummary();
+            }
+
+            function initializeTabs() {
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        const target = tab.getAttribute('data-tab');
+                        
+                        tabs.forEach(t => t.classList.remove('active'));
+                        tab.classList.add('active');
+                        
+                        panels.forEach(panel => {
+                            if (panel.id === target) {
+                                panel.classList.add('active');
+                            } else {
+                                panel.classList.remove('active');
+                            }
+                        });
+                    });
+                });
+            }
+
+            function initializeTasks() {
+                statusSelects.forEach(select => {
+                    taskStatuses[select.dataset.taskId] = select.value;
+                    select.addEventListener('change', (e) => {
+                        taskStatuses[e.target.dataset.taskId] = e.target.value;
+                        updateSummary();
+                    });
+                });
+            }
+
+            function updateSummary() {
+                taskCounts.Pendiente = 0;
+                taskCounts['En Curso'] = 0;
+                taskCounts.Completado = 0;
+
+                Object.values(taskStatuses).forEach(status => {
+                    if (status === 'Pendiente') taskCounts.Pendiente++;
+                    else if (status === 'En Curso') taskCounts['En Curso']++;
+                    else if (status === 'Completado') taskCounts.Completado++;
+                });
+
+                taskCounts.Total = Object.keys(taskStatuses).length;
+
+                document.getElementById('total-tasks').textContent = taskCounts.Total;
+                document.getElementById('pending-tasks').textContent = taskCounts.Pendiente;
+                document.getElementById('inprogress-tasks').textContent = taskCounts['En Curso'];
+                document.getElementById('completed-tasks').textContent = taskCounts.Completado;
+
+                updateChart();
+            }
+
+            function createChart() {
+                const ctx = document.getElementById('statusChart').getContext('2d');
+                statusChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Pendiente', 'En Curso', 'Completado'],
+                        datasets: [{
+                            label: 'Estado de Tareas',
+                            data: [taskCounts.Pendiente, taskCounts['En Curso'], taskCounts.Completado],
+                            backgroundColor: [
+                                taskColors.Pendiente.bg,
+                                taskColors['En Curso'].bg,
+                                taskColors.Completado.bg
+                            ],
+                            borderColor: [
+                                taskColors.Pendiente.border,
+                                taskColors['En Curso'].border,
+                                taskColors.Completado.border
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                            },
+                            title: {
+                                display: true,
+                                text: 'Estado General del Proyecto',
+                                font: {
+                                    size: 16
+                                },
+                                color: '#333'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    title: function(tooltipItems) {
+                                        const item = tooltipItems[0];
+                                        let label = item.chart.data.labels[item.dataIndex];
+                                        if (Array.isArray(label)) {
+                                          return label.join(' ');
+                                        } else {
+                                          return label;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function updateChart() {
+                if (statusChart) {
+                    statusChart.data.datasets[0].data = [
+                        taskCounts.Pendiente,
+                        taskCounts['En Curso'],
+                        taskCounts.Completado
+                    ];
+                    statusChart.update();
+                }
+            }
+            
+            initializeApp();
+        });
+    </script>
+</body>
+</html>
